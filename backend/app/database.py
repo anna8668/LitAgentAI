@@ -2,7 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm import declarative_base
 
-DATABASE_URL = "postgresql://postgres:postgres@db:5432/rag_db"
+DATABASE_URL = "postgresql://postgres:postgres@127.0.0.1:5433/rag_db"
 
 engine = create_engine(DATABASE_URL)
 
