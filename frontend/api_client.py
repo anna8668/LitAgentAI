@@ -32,3 +32,30 @@ def login(email: str, password: str):
         detail = "; ".join(err.get("msg", "Invalid input") for err in detail)
 
     return False, detail
+
+def forgot_password(email: str):
+    """
+    Calls POST /auth/forgot-password
+    Returns (success: bool, payload: dict | str)
+    """
+    try:
+        response = requests.post(
+            f"{BASE_URL}/auth/forgot-password",
+            json={"email": email},
+            timeout=10,
+        )
+    except requests.exceptions.ConnectionError:
+        return False, "Could not connect to the server."
+
+    if response.status_code == 200:
+        return True, response.json()
+
+    try:
+        detail = response.json().get("detail", "Request failed.")
+    except ValueError:
+        detail = "Request failed."
+
+    if isinstance(detail, list):
+        detail = "; ".join(err.get("msg", "Invalid input") for err in detail)
+
+    return False, detail

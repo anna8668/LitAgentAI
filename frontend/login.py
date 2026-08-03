@@ -5,6 +5,17 @@ import streamlit as st
 from api_client import login
 
 st.set_page_config(page_title="Login", page_icon="🔒", layout="centered")
+st.markdown("""
+<style>
+[data-testid="stSidebar"] {
+    display: none;
+}
+
+[data-testid="collapsedControl"] {
+    display: none;
+}
+</style>
+""", unsafe_allow_html=True)
 
 # ---------- CSS: dark glassmorphism to match the reference design ----------
 st.markdown(
@@ -193,9 +204,9 @@ with st.form("login_form", clear_on_submit=False):
                 st.error(result)
 
 st.markdown('<div class="forgot-link">', unsafe_allow_html=True)
+
 if st.button("Forgot Password?", key="forgot_pw"):
-    st.info("Forgot Password feature is coming soon.")
-st.markdown("</div>", unsafe_allow_html=True)
+    st.switch_page("pages/forgot_password.py")
 
 st.markdown("</div>", unsafe_allow_html=True)
 
