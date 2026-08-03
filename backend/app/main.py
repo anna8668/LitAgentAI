@@ -1,14 +1,15 @@
 from fastapi import FastAPI
 
-from app.database import Base
-from app.database import engine
+from app.routers.user import router as user_router
 
-from app.models.report import Report
+app = FastAPI(
+    title="LitAgentAI Backend",
+    description="Backend APIs for Research Paper Recommendation System",
+    version="1.0.0"
+)
 
-from app.routers.report import router
-
-Base.metadata.create_all(bind=engine)
-
-app = FastAPI()
-
-app.include_router(router)
+app.include_router(
+    user_router,
+    prefix="/users",
+    tags=["Users"]
+)

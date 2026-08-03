@@ -1,15 +1,12 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.orm import declarative_base
+import psycopg2
 
-DATABASE_URL = "postgresql://postgres:postgres@db:5432/rag_db"
 
-engine = create_engine(DATABASE_URL)
-
-SessionLocal = sessionmaker(
-    autoflush=False,
-    autocommit=False,
-    bind=engine
-)
-
-Base = declarative_base()
+def get_connection():
+    conn = psycopg2.connect(
+        host="db",
+        database="rag_db",
+        user="postgres",
+        password="postgres",
+        port="5432"
+    )
+    return conn
