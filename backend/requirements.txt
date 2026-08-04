@@ -2,10 +2,10 @@ fastapi
 uvicorn
 sqlalchemy
 psycopg2-binary
-passlib==1.7.4
+passlib[bcrypt]
 bcrypt==4.0.1
 python-jose[cryptography]
+python-multipart
 email-validator
-requests
-streamlit
 python-dotenv
+requests

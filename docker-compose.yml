@@ -1,0 +1,59 @@
+services:
+
+  db:
+    image: postgres:17
+    container_name: litagentai_postgres
+
+    restart: always
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rag_db
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: litagentai_backend
+
+    depends_on:
+      - db
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - ./backend:/app
+
+    env_file:
+      - ./backend/.env
+
+  frontend:
+
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    container_name: litagentai_frontend
+
+    depends_on:
+      - backend
+
+    ports:
+      - "8501:8501"
+
+    volumes:
+      - ./frontend:/app
+
+volumes:
+
+  postgres_data:

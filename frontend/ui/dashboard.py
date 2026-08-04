@@ -1,0 +1,116 @@
+import streamlit as st
+from streamlit_option_menu import option_menu
+
+from ui.components import header
+
+
+def show_dashboard():
+
+    with st.sidebar:
+
+        st.markdown(
+            """
+            <h2 style="text-align:center; margin-bottom:0;">
+                LitAgentAI
+            </h2>
+
+            <p style="
+                text-align:center;
+                color:gray;
+                margin-top:0;
+                margin-bottom:25px;
+            ">
+                AI Research Platform
+            </p>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        selected = option_menu(
+            menu_title=None,
+            options=[
+                "Dashboard",
+                "Search Papers",
+                "Reports",
+                "Logout",
+            ],
+            icons=[
+                "house",
+                "search",
+                "file-earmark-text",
+                "box-arrow-right",
+            ],
+            default_index=0,
+        )
+
+    if selected == "Dashboard":
+        dashboard_home()
+
+    elif selected == "Search Papers":
+        search_page()
+
+    elif selected == "Reports":
+        reports_page()
+
+    elif selected == "Logout":
+        st.session_state.logged_in = False
+        st.session_state.auth_token = None
+        st.rerun()
+
+
+def dashboard_home():
+
+    header(
+        "LitAgentAI",
+        "AI-Powered Research Paper Discovery & Report Generation",
+    )
+
+    st.write(
+        "Search research papers, generate AI-powered summaries, and manage your reports from one place."
+    )
+
+    st.divider()
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+        st.metric("Total Searches", "0")
+
+    with c2:
+        st.metric("Reports", "0")
+
+    with c3:
+        st.metric("Papers", "0")
+
+    st.divider()
+
+    st.subheader("Recent Activity")
+
+    st.info("No recent activity.")
+
+
+def search_page():
+
+    st.title("Search Papers")
+
+    topic = st.text_input(
+        "Research Topic",
+        placeholder="Transformer Models",
+    )
+
+    if st.button(
+        "Search Papers",
+        use_container_width=True,
+    ):
+
+        if topic.strip():
+            st.success("Backend integration coming soon.")
+        else:
+            st.warning("Enter a topic.")
+
+
+def reports_page():
+
+    st.title("Reports")
+
+    st.info("No reports generated yet.")

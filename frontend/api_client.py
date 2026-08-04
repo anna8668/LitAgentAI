@@ -1,7 +1,6 @@
 import requests
 
-BASE_URL = "http://localhost:8000"  # change if backend runs elsewhere (e.g. "http://backend:8000" in Docker)
-
+BASE_URL = "http://backend:8000"
 
 def login(email: str, password: str):
     """
