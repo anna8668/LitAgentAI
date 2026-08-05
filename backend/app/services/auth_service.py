@@ -18,7 +18,7 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
     user = db.query(User).filter(User.email == email).first()
     if not user:
         return None
-    if not verify_password(password, user.hashed_password):
+    if not verify_password(password, user.password):
         return None
     return user
 
@@ -78,7 +78,7 @@ def reset_password(db: Session, token: str, new_password: str):
 
     print("Hash created:", hashed)
 
-    user.hashed_password = hashed
+    user.password = hashed
     user.reset_token = None
     user.reset_token_expiry = None
 

@@ -271,16 +271,32 @@ def register_page():
                 use_container_width=True
             )
 
-            st.markdown(
-                "<p style='text-align:center; margin-top:0.5rem;'>"
-                "Already have an account? Use the sidebar to log in."
-                "</p>",
-                unsafe_allow_html=True
-            )
 
-    if not submitted:
-        return
+        # -------------------------
+        # LOGIN LINK
+        # -------------------------
 
+        login_html = """
+        <div style="display:flex; justify-content:center; align-items:center; gap:6px; margin-top:20px; margin-bottom:10px; font-size:15px;">
+            <span>Already have an account?</span>
+            <a href="?page=login" target="_self" style="color:#ff4b4b; font-weight:600; text-decoration:none;">Log in</a>
+        </div>
+        """
+
+        st.markdown(
+            _flatten(login_html),
+            unsafe_allow_html=True
+        )
+
+        # Handle login navigation
+        if st.query_params.get("page") == "login":
+            st.session_state.page = "login"
+            st.query_params.clear()
+            st.rerun()
+
+        if not submitted:
+            return
+         
     # ==========================================
     # VALIDATION (collect every error, not just the first)
     # ==========================================

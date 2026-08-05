@@ -123,7 +123,7 @@ if st.button("Reset Password"):
 
     else:
         response = requests.post(
-            f"{BASE_URL}/auth/reset-password",
+            f"{BASE_URL}/auth/auth/reset-password",
             json={
                 "token": token,
                 "new_password": new_password
@@ -144,5 +144,6 @@ if st.session_state.password_reset_done:
 
     st.success("Password reset successfully!")
 
-    if st.button("⬅ Back to Login"):
-        st.switch_page("login.py")
+    if st.button("← Back to Login"):
+        st.session_state.page = "login"
+        st.switch_page("app.py")        
