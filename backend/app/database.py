@@ -1,18 +1,21 @@
+import os
 import psycopg2
 
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker,declarative_base
+from sqlalchemy.orm import sessionmaker, declarative_base
 
+load_dotenv()
 
 # ==========================================
 # DATABASE CONFIGURATION
 # ==========================================
 
-DB_HOST = "localhost"
-DB_PORT = "5432"
-DB_NAME = "rag_db"
-DB_USER = "postgres"
-DB_PASSWORD = "postgres"
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PORT = os.getenv("DB_PORT", "5432")
+DB_NAME = os.getenv("DB_NAME", "rag_db")
+DB_USER = os.getenv("DB_USER", "postgres")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "postgres")
 
 
 # ==========================================
@@ -47,7 +50,6 @@ engine = create_engine(DATABASE_URL)
 
 # Base class for SQLAlchemy models
 Base = declarative_base()
-
 
 SessionLocal = sessionmaker(
     autocommit=False,
