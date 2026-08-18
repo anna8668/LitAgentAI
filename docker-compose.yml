@@ -39,7 +39,7 @@ services:
 
     volumes:
       - ./backend:/app
-
+      - ./data:/data
     env_file:
       - ./backend/.env
 
