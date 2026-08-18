@@ -56,3 +56,6 @@ SessionLocal = sessionmaker(
     autoflush=False,
     bind=engine
 )
+from app.models.user import User
+Base.metadata.create_all(bind=engine)
+

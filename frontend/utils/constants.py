@@ -1,4 +1,9 @@
-API_BASE_URL = "http://localhost:8000"
+import os
+
+API_BASE_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
+
+REGISTER_ENDPOINT = f"{API_BASE_URL}/users/"
+LOGIN_ENDPOINT = f"{API_BASE_URL}/auth/login"
 
 REGISTER_ENDPOINT = f"{API_BASE_URL}/users/"
 LOGIN_ENDPOINT = f"{API_BASE_URL}/auth/login"
