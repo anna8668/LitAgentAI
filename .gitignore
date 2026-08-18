@@ -6,3 +6,6 @@
 __pycache__/
 *.pyc
 **/__pycache__/
+data/vector_store/
+__pycache__/
+*.pyc
