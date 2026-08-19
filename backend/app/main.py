@@ -2,11 +2,18 @@ from fastapi import FastAPI
 
 from app.routers.user import router as user_router
 from app.routers.auth import router as auth_router
+from app.routers.search_query import router as search_router
 
 app = FastAPI(
     title="LitAgentAI Backend",
     description="Backend APIs for Research Paper Recommendation System",
     version="1.0.0"
+)
+
+app.include_router(
+    search_router,
+    prefix="/search",
+    tags=["Search"]
 )
 
 app.include_router(

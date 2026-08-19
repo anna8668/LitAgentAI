@@ -19,6 +19,9 @@ class RetrievalService:
         and search the FAISS vector store.
         """
 
+        if self.vector_store.index is None:
+            self.vector_store.load()
+
         query_embedding = self.embedding_service.embed_query(query)
 
         results = self.vector_store.search(

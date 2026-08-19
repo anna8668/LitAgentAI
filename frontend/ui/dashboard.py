@@ -1,6 +1,8 @@
 import streamlit as st
 from streamlit_option_menu import option_menu
 from ui.components import header
+from services.search_service import search_papers
+from utils.api import ApiError
 
 
 def show_dashboard():
@@ -109,10 +111,62 @@ def search_page():
         use_container_width=True,
     ):
 
-        if topic.strip():
-            st.success("Backend integration coming soon.")
-        else:
+        if not topic.strip():
             st.warning("Enter a topic.")
+            return
+
+        try:
+            with st.spinner("Searching research papers..."):
+
+                response = search_papers(
+                    query=topic,
+                    top_k=5
+                )
+
+            results = response.get("results", [])
+
+            if not results:
+                st.info("No relevant papers found.")
+                return
+
+            st.success(
+                f"Found {len(results)} relevant paper(s)."
+            )
+
+            for paper in results:
+
+                st.divider()
+
+                st.subheader(
+                    f"{paper['rank']}. {paper['file_name']}"
+                )
+
+                st.write(
+                    f"Relevance Score: "
+                    f"{paper['relevance_score']:.3f}"
+                )
+
+                chunks = paper.get("chunks", [])
+
+                for chunk in chunks:
+
+                    st.caption(
+                        f"Page {chunk.get('page', 'N/A')}"
+                    )
+
+                    st.write(
+                        chunk.get("text", "")
+                    )
+
+        except ApiError as e:
+
+            st.error(e.message)
+
+        except Exception as e:
+
+            st.error(
+                f"Search failed: {str(e)}"
+            )
 
 
 def reports_page():

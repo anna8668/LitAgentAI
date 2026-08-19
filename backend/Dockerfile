@@ -4,12 +4,12 @@ WORKDIR /app
 
 COPY requirements.txt .
 
-# Install CPU-only PyTorch for ARM64
+# Install CPU-only PyTorch first
 RUN pip install --no-cache-dir \
-    torch \
+    torch==2.13.0+cpu \
     --index-url https://download.pytorch.org/whl/cpu
 
-# Install project dependencies
+# Install remaining dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
