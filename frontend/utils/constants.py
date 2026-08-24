@@ -1,0 +1,21 @@
+import os
+
+API_BASE_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
+
+REGISTER_ENDPOINT = f"{API_BASE_URL}/users/"
+LOGIN_ENDPOINT = f"{API_BASE_URL}/auth/login"
+
+REGISTER_ENDPOINT = f"{API_BASE_URL}/users/"
+LOGIN_ENDPOINT = f"{API_BASE_URL}/auth/login"
+
+PRIMARY_COLOR = "#7C5CFC"
+BG_COLOR = "#0E1117"
+CARD_COLOR = "#1A1D27"
+TEXT_MUTED = "#9CA3AF"
+SUCCESS_COLOR = "#22C55E"
+ERROR_COLOR = "#EF4444"
+
+SUMMARIZE_ENDPOINT = f"{API_BASE_URL}/papers/summarize"
+
+LIST_PAPERS_ENDPOINT = f"{API_BASE_URL}/papers/list"
+SUMMARIZE_EXISTING_ENDPOINT = f"{API_BASE_URL}/papers/summarize-existing"

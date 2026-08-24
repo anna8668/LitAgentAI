@@ -1,18 +1,45 @@
 from app.database import get_connection
 
 
-# CREATE
-def create_user(name, email, password):
+# CREATE USER
+def create_user(
+    first_name,
+    middle_name,
+    last_name,
+    email,
+    phone_number,
+    role,
+    institution,
+    password
+):
     conn = get_connection()
     cur = conn.cursor()
 
     cur.execute(
         """
-        INSERT INTO users (name, email, password)
-        VALUES (%s, %s, %s)
-        RETURNING user_id;
+        INSERT INTO users (
+            first_name,
+            middle_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            institution,
+            password
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        RETURNING id;
         """,
-        (name, email, password)
+        (
+            first_name,
+            middle_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            institution,
+            password
+        )
     )
 
     user_id = cur.fetchone()[0]
@@ -24,12 +51,27 @@ def create_user(name, email, password):
     return user_id
 
 
-# READ ALL
+# GET ALL USERS
 def get_all_users():
     conn = get_connection()
     cur = conn.cursor()
 
-    cur.execute("SELECT * FROM users;")
+    cur.execute(
+        """
+        SELECT
+            id,
+            first_name,
+            middle_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            institution,
+            created_at
+        FROM users
+        ORDER BY id;
+        """
+    )
 
     users = cur.fetchall()
 
@@ -39,15 +81,25 @@ def get_all_users():
     return users
 
 
-# READ ONE
+# GET USER BY ID
 def get_user_by_id(user_id):
     conn = get_connection()
     cur = conn.cursor()
 
     cur.execute(
         """
-        SELECT * FROM users
-        WHERE user_id = %s;
+        SELECT
+            id,
+            first_name,
+            middle_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            institution,
+            created_at
+        FROM users
+        WHERE id = %s;
         """,
         (user_id,)
     )
@@ -60,29 +112,97 @@ def get_user_by_id(user_id):
     return user
 
 
-# UPDATE
-def update_user(user_id, name, email, password):
+# GET USER BY EMAIL
+def get_user_by_email(email):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        SELECT *
+        FROM users
+        WHERE email = %s;
+        """,
+        (email,)
+    )
+
+    user = cur.fetchone()
+
+    cur.close()
+    conn.close()
+
+    return user
+
+
+# GET USER BY PHONE NUMBER
+def get_user_by_phone(phone_number):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        SELECT *
+        FROM users
+        WHERE phone_number = %s;
+        """,
+        (phone_number,)
+    )
+
+    user = cur.fetchone()
+
+    cur.close()
+    conn.close()
+
+    return user
+
+
+# UPDATE USER
+def update_user(
+    user_id,
+    first_name,
+    middle_name,
+    last_name,
+    email,
+    phone_number,
+    role,
+    institution,
+    password
+):
     conn = get_connection()
     cur = conn.cursor()
 
     cur.execute(
         """
         UPDATE users
-        SET name = %s,
+        SET first_name = %s,
+            middle_name = %s,
+            last_name = %s,
             email = %s,
+            phone_number = %s,
+            role = %s,
+            institution = %s,
             password = %s
-        WHERE user_id = %s;
+        WHERE id = %s;
         """,
-        (name, email, password, user_id)
+        (
+            first_name,
+            middle_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            institution,
+            password,
+            user_id
+        )
     )
 
     conn.commit()
-
     cur.close()
     conn.close()
 
 
-# DELETE
+# DELETE USER
 def delete_user(user_id):
     conn = get_connection()
     cur = conn.cursor()
@@ -90,12 +210,11 @@ def delete_user(user_id):
     cur.execute(
         """
         DELETE FROM users
-        WHERE user_id = %s;
+        WHERE id = %s;
         """,
         (user_id,)
     )
 
     conn.commit()
-
     cur.close()
     conn.close()

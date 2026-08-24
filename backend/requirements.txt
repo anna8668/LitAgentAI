@@ -1,19 +1,14 @@
 fastapi
 uvicorn
-<<<<<<< HEAD
 psycopg2-binary
-passlib[bcrypt]
-python-jose[cryptography]
+sqlalchemy
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-jose[cryptography]==3.3.0
 python-multipart
 email-validator
-=======
-sqlalchemy
-psycopg2-binary
-passlib==1.7.4
-bcrypt==4.0.1
-python-jose[cryptography]
-email-validator
+python-dotenv==1.0.1
 requests
-streamlit
-python-dotenv
->>>>>>> origin/feature/forgot-password
+pypdf
+sentence-transformers==5.7.0
+faiss-cpu
