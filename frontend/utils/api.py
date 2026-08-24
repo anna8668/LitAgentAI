@@ -60,3 +60,23 @@ def get(endpoint: str, params: dict = None, timeout: int = 10):
         raise ApiError("Request timed out. Please try again.")
 
     return _handle_response(response)
+
+
+def post_file(endpoint: str, file, timeout: int = 60):
+    try:
+        files = {"file": (file.name, file.getvalue(), "application/pdf")}
+        response = requests.post(endpoint, files=files, timeout=timeout)
+    except requests.exceptions.ConnectionError:
+        raise ApiError("Cannot reach the server. Is the backend running?")
+    except requests.exceptions.Timeout:
+        raise ApiError("Request timed out. Please try again.")
+    return _handle_response(response)
+
+def post_query(endpoint: str, params: dict, timeout: int = 60):
+    try:
+        response = requests.post(endpoint, params=params, timeout=timeout)
+    except requests.exceptions.ConnectionError:
+        raise ApiError("Cannot reach the server. Is the backend running?")
+    except requests.exceptions.Timeout:
+        raise ApiError("Request timed out. Please try again.")
+    return _handle_response(response)
