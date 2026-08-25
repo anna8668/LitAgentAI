@@ -2,7 +2,12 @@ import streamlit as st
 from streamlit_option_menu import option_menu
 from ui.components import header
 from services.search_service import search_papers
-from utils.api import ApiError
+from utils.api import post_file, post_query, get, ApiError
+from utils.constants import (
+    SUMMARIZE_ENDPOINT,
+    LIST_PAPERS_ENDPOINT,
+    SUMMARIZE_EXISTING_ENDPOINT,
+)
 
 
 def show_dashboard():
@@ -172,5 +177,51 @@ def search_page():
 def reports_page():
 
     st.title("Reports")
+    st.write(
+        "Select a research paper to generate a one-page AI summary."
+    )
 
-    st.info("No reports generated yet.")
+    try:
+        result = get(LIST_PAPERS_ENDPOINT)
+        papers = result.get("papers", [])
+
+    except ApiError as e:
+        st.error(e.message)
+        papers = []
+
+    if not papers:
+        st.info("No papers found in the data folder.")
+        return
+
+    selected_paper = st.selectbox(
+        "Choose a research paper",
+        options=papers,
+    )
+
+    if st.button(
+        "Summarize Report",
+        use_container_width=True
+    ):
+
+        with st.spinner(
+            "Summarizing... this may take a moment."
+        ):
+
+            try:
+                result = post_query(
+                    SUMMARIZE_EXISTING_ENDPOINT,
+                    params={"filename": selected_paper},
+                )
+
+                st.success("Summary generated.")
+
+                st.subheader(
+                    f"Summary: {result['filename']}"
+                )
+
+                st.write(
+                    result["summary"]
+                )
+
+            except ApiError as e:
+                st.error(e.message)
