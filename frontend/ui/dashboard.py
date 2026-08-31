@@ -1,10 +1,10 @@
 import streamlit as st
 from streamlit_option_menu import option_menu
+
 from ui.components import header
 from services.search_service import search_papers
-from utils.api import post_file, post_query, get, ApiError
+from utils.api import post_query, get, ApiError
 from utils.constants import (
-    SUMMARIZE_ENDPOINT,
     LIST_PAPERS_ENDPOINT,
     SUMMARIZE_EXISTING_ENDPOINT,
 )
@@ -19,8 +19,8 @@ def show_dashboard():
             width=80
         )
 
-        # st.markdown("## LitAgentAI")
         st.caption("Research Assistant")
+
         st.markdown(
             """
             <h2 style="text-align:center; margin-bottom:0;">
@@ -79,7 +79,8 @@ def dashboard_home():
     )
 
     st.write(
-        "Search research papers, generate AI-powered summaries, and manage your reports from one place."
+        "Search research papers, generate AI-powered summaries, "
+        "and manage your reports from one place."
     )
 
     st.divider()
@@ -121,22 +122,41 @@ def search_page():
             return
 
         try:
-            with st.spinner("Searching research papers..."):
+
+            with st.spinner(
+                "Searching research papers..."
+            ):
 
                 response = search_papers(
                     query=topic,
                     top_k=5
                 )
 
-            results = response.get("results", [])
+            # Get ranked papers
+            results = response.get(
+                "results",
+                []
+            )
+
+            # Get comparison result
+            comparison = response.get(
+                "comparison",
+                {}
+            )
 
             if not results:
-                st.info("No relevant papers found.")
+                st.info(
+                    "No relevant papers found."
+                )
                 return
 
             st.success(
                 f"Found {len(results)} relevant paper(s)."
             )
+
+            # --------------------------------
+            # DISPLAY RANKED PAPERS
+            # --------------------------------
 
             for paper in results:
 
@@ -151,7 +171,10 @@ def search_page():
                     f"{paper['relevance_score']:.3f}"
                 )
 
-                chunks = paper.get("chunks", [])
+                chunks = paper.get(
+                    "chunks",
+                    []
+                )
 
                 for chunk in chunks:
 
@@ -160,12 +183,46 @@ def search_page():
                     )
 
                     st.write(
-                        chunk.get("text", "")
+                        chunk.get(
+                            "text",
+                            ""
+                        )
+                    )
+
+            # --------------------------------
+            # DISPLAY COMPARISON
+            # --------------------------------
+
+            if comparison:
+
+                st.divider()
+
+                st.title(
+                    "Paper Comparison"
+                )
+
+                comparison_text = comparison.get(
+                    "comparison",
+                    ""
+                )
+
+                if comparison_text:
+
+                    st.markdown(
+                        comparison_text
+                    )
+
+                else:
+
+                    st.info(
+                        "Comparison could not be generated."
                     )
 
         except ApiError as e:
 
-            st.error(e.message)
+            st.error(
+                e.message
+            )
 
         except Exception as e:
 
@@ -177,20 +234,36 @@ def search_page():
 def reports_page():
 
     st.title("Reports")
+
     st.write(
         "Select a research paper to generate a one-page AI summary."
     )
 
     try:
-        result = get(LIST_PAPERS_ENDPOINT)
-        papers = result.get("papers", [])
+
+        result = get(
+            LIST_PAPERS_ENDPOINT
+        )
+
+        papers = result.get(
+            "papers",
+            []
+        )
 
     except ApiError as e:
-        st.error(e.message)
+
+        st.error(
+            e.message
+        )
+
         papers = []
 
     if not papers:
-        st.info("No papers found in the data folder.")
+
+        st.info(
+            "No papers found in the data folder."
+        )
+
         return
 
     selected_paper = st.selectbox(
@@ -208,12 +281,17 @@ def reports_page():
         ):
 
             try:
+
                 result = post_query(
                     SUMMARIZE_EXISTING_ENDPOINT,
-                    params={"filename": selected_paper},
+                    params={
+                        "filename": selected_paper
+                    },
                 )
 
-                st.success("Summary generated.")
+                st.success(
+                    "Summary generated."
+                )
 
                 st.subheader(
                     f"Summary: {result['filename']}"
@@ -224,4 +302,7 @@ def reports_page():
                 )
 
             except ApiError as e:
-                st.error(e.message)
+
+                st.error(
+                    e.message
+                )
