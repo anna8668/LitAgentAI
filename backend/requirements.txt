@@ -12,3 +12,4 @@ requests
 pypdf
 sentence-transformers==5.7.0
 faiss-cpu
+groq
