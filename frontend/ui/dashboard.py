@@ -171,24 +171,6 @@ def search_page():
                     f"{paper['relevance_score']:.3f}"
                 )
 
-                chunks = paper.get(
-                    "chunks",
-                    []
-                )
-
-                for chunk in chunks:
-
-                    st.caption(
-                        f"Page {chunk.get('page', 'N/A')}"
-                    )
-
-                    st.write(
-                        chunk.get(
-                            "text",
-                            ""
-                        )
-                    )
-
             # --------------------------------
             # DISPLAY COMPARISON
             # --------------------------------
