@@ -24,9 +24,16 @@ class RetrievalService:
 
         query_embedding = self.embedding_service.embed_query(query)
 
+
+        retrieval_k = max(top_k * 4, 20)
+
         results = self.vector_store.search(
             query_embedding,
-            top_k=top_k
+            top_k=retrieval_k
         )
+        # results = self.vector_store.search(
+        #     query_embedding,
+        #     top_k=top_k
+        # )
 
         return results

@@ -29,12 +29,12 @@ def search_papers(request: SearchQuery):
             top_k=request.top_k
         )
 
-        # Step 3: Compare the top-ranked papers
+        # Step 3: Compare papers and detect conflicts
         comparison_result = comparison_agent.compare(
             ranked_papers
         )
 
-        # Return ranking and comparison results
+        # Return ranking, comparison and conflict results
         return {
             "query": request.query,
             "results": ranked_papers,
