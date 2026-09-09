@@ -19,3 +19,5 @@ SUMMARIZE_ENDPOINT = f"{API_BASE_URL}/papers/summarize"
 
 LIST_PAPERS_ENDPOINT = f"{API_BASE_URL}/papers/list"
 SUMMARIZE_EXISTING_ENDPOINT = f"{API_BASE_URL}/papers/summarize-existing"
+GENERATE_REPORT_ENDPOINT = f"{API_BASE_URL}/reports/generate"
+LIST_REPORTS_ENDPOINT = f"{API_BASE_URL}/reports/"

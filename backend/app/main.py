@@ -3,6 +3,7 @@ from app.routers.user import router as user_router
 from app.routers.auth import router as auth_router
 from app.routers.search_query import router as search_router
 from app.routers.paper_summary import router as paper_summary_router
+from app.routers.generated_report import router as generated_report_router
 
 app = FastAPI(
     title="LitAgentAI Backend",
@@ -33,3 +34,9 @@ app.include_router(
     prefix="/papers",
     tags=["Paper Summary"]
 )
+
+app.include_router(
+    generated_report_router,
+    tags=["Reports"]
+)
+

@@ -1,12 +1,14 @@
-import streamlit as st
+﻿import streamlit as st
 from streamlit_option_menu import option_menu
 
 from ui.components import header
 from services.search_service import search_papers
-from utils.api import post_query, get, ApiError
+from utils.api import post, post_query, get, ApiError
 from utils.constants import (
     LIST_PAPERS_ENDPOINT,
     SUMMARIZE_EXISTING_ENDPOINT,
+    GENERATE_REPORT_ENDPOINT,
+    LIST_REPORTS_ENDPOINT,
 )
 
 
@@ -132,90 +134,140 @@ def search_page():
                     top_k=5
                 )
 
-            # Get ranked papers
-            results = response.get(
-                "results",
-                []
-            )
-
-            # Get comparison result
-            comparison = response.get(
-                "comparison",
-                {}
-            )
+            results = response.get("results", [])
+            comparison = response.get("comparison", {})
 
             if not results:
-                st.info(
-                    "No relevant papers found."
-                )
+                st.info("No relevant papers found.")
                 return
 
-            st.success(
-                f"Found {len(results)} relevant paper(s)."
-            )
-
-            # --------------------------------
-            # DISPLAY RANKED PAPERS
-            # --------------------------------
+            st.success(f"Found {len(results)} relevant paper(s).")
 
             for paper in results:
-
                 st.divider()
-
-                st.subheader(
-                    f"{paper['rank']}. {paper['file_name']}"
-                )
-
-                st.write(
-                    f"Relevance Score: "
-                    f"{paper['relevance_score']:.3f}"
-                )
-
-            # --------------------------------
-            # DISPLAY COMPARISON
-            # --------------------------------
+                st.subheader(f"{paper['rank']}. {paper['file_name']}")
+                st.write(f"Relevance Score: {paper['relevance_score']:.3f}")
 
             if comparison:
-
                 st.divider()
+                st.title("Paper Comparison")
 
-                st.title(
-                    "Paper Comparison"
-                )
-
-                comparison_text = comparison.get(
-                    "comparison",
-                    ""
-                )
+                comparison_text = comparison.get("comparison", "")
 
                 if comparison_text:
-
-                    st.markdown(
-                        comparison_text
-                    )
-
+                    st.markdown(comparison_text)
                 else:
-
-                    st.info(
-                        "Comparison could not be generated."
-                    )
+                    st.info("Comparison could not be generated.")
 
         except ApiError as e:
-
-            st.error(
-                e.message
-            )
+            st.error(e.message)
 
         except Exception as e:
-
-            st.error(
-                f"Search failed: {str(e)}"
-            )
+            st.error(f"Search failed: {str(e)}")
 
 
 def reports_page():
 
     st.title("Reports")
+
+    tab_generate, tab_summarize, tab_history = st.tabs(
+        ["Generate Report", "Summarize a Paper", "Past Reports"]
+    )
+
+    with tab_generate:
+        generate_report_tab()
+
+    with tab_summarize:
+        summarize_paper_tab()
+
+    with tab_history:
+        past_reports_tab()
+
+
+def generate_report_tab():
+
+    st.subheader("Generate a Combined Research Report")
+
+    st.write(
+        "Enter a topic to retrieve relevant papers and generate "
+        "a combined comparison and conflict report."
+    )
+
+    topic = st.text_input(
+        "Research Topic",
+        placeholder="Artificial Intelligence and Machine Learning",
+        key="report_topic_input",
+    )
+
+    top_k = st.slider(
+        "Number of papers to include",
+        min_value=2,
+        max_value=10,
+        value=5,
+        key="report_top_k_slider",
+    )
+
+    if st.button(
+        "Generate Report",
+        use_container_width=True,
+        key="generate_report_button",
+    ):
+
+        if not topic.strip():
+            st.warning("Enter a topic.")
+            return
+
+        try:
+
+            with st.spinner(
+                "Retrieving papers and generating report... "
+                "this may take a moment."
+            ):
+
+                result = post(
+                    GENERATE_REPORT_ENDPOINT,
+                    payload={
+                        "query": topic,
+                        "top_k": top_k,
+                    },
+                    timeout=60,
+                )
+
+            st.success("Report generated and saved.")
+
+            st.divider()
+
+            st.subheader(f"Report: {result['query']}")
+
+            st.caption(f"Generated at: {result['created_at']}")
+
+            st.markdown("#### Ranked Papers")
+
+            for paper in result.get("papers", []):
+                st.write(
+                    f"{paper['rank']}. {paper['file_name']} "
+                    f"(relevance: {paper['relevance_score']:.3f})"
+                )
+
+            st.markdown("#### Comparison & Analysis")
+
+            comparison_text = result.get("comparison", "")
+
+            if comparison_text:
+                st.markdown(comparison_text)
+            else:
+                st.info("No comparison text was generated.")
+
+        except ApiError as e:
+            st.error(e.message)
+
+        except Exception as e:
+            st.error(f"Report generation failed: {str(e)}")
+
+
+def summarize_paper_tab():
+
+    st.subheader("Summarize a Single Paper")
 
     st.write(
         "Select a research paper to generate a one-page AI summary."
@@ -223,68 +275,81 @@ def reports_page():
 
     try:
 
-        result = get(
-            LIST_PAPERS_ENDPOINT
-        )
-
-        papers = result.get(
-            "papers",
-            []
-        )
+        result = get(LIST_PAPERS_ENDPOINT)
+        papers = result.get("papers", [])
 
     except ApiError as e:
-
-        st.error(
-            e.message
-        )
-
+        st.error(e.message)
         papers = []
 
     if not papers:
-
-        st.info(
-            "No papers found in the data folder."
-        )
-
+        st.info("No papers found in the data folder.")
         return
 
     selected_paper = st.selectbox(
         "Choose a research paper",
         options=papers,
+        key="summarize_paper_select",
     )
 
     if st.button(
         "Summarize Report",
-        use_container_width=True
+        use_container_width=True,
+        key="summarize_report_button",
     ):
 
-        with st.spinner(
-            "Summarizing... this may take a moment."
-        ):
+        with st.spinner("Summarizing... this may take a moment."):
 
             try:
 
                 result = post_query(
                     SUMMARIZE_EXISTING_ENDPOINT,
-                    params={
-                        "filename": selected_paper
-                    },
+                    params={"filename": selected_paper},
                 )
 
-                st.success(
-                    "Summary generated."
-                )
+                st.success("Summary generated.")
 
-                st.subheader(
-                    f"Summary: {result['filename']}"
-                )
+                st.subheader(f"Summary: {result['filename']}")
 
-                st.write(
-                    result["summary"]
-                )
+                st.write(result["summary"])
 
             except ApiError as e:
+                st.error(e.message)
 
-                st.error(
-                    e.message
+
+def past_reports_tab():
+
+    st.subheader("Past Generated Reports")
+
+    try:
+
+        reports = get(LIST_REPORTS_ENDPOINT)
+
+    except ApiError as e:
+        st.error(e.message)
+        reports = []
+
+    if not reports:
+        st.info("No reports generated yet.")
+        return
+
+    for report in reports:
+
+        with st.expander(
+            f"{report['query']}  —  {report['created_at']}"
+        ):
+
+            st.markdown("**Ranked Papers**")
+
+            for paper in report.get("papers", []):
+                st.write(
+                    f"{paper['rank']}. {paper['file_name']} "
+                    f"(relevance: {paper['relevance_score']:.3f})"
                 )
+
+            st.markdown("**Comparison & Analysis**")
+
+            comparison_text = report.get("comparison", "")
+
+            if comparison_text:
+                st.markdown(comparison_text)

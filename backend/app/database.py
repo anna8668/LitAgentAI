@@ -57,5 +57,7 @@ SessionLocal = sessionmaker(
     bind=engine
 )
 from app.models.user import User
+from app.models.generated_report import GeneratedReport
 Base.metadata.create_all(bind=engine)
+
 
