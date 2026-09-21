@@ -194,7 +194,7 @@ PAPERS:
 """
 
         response = client.chat.completions.create(
-            model="qwen/qwen3.6-27b",
+            model="qwen/qwen3.8-27b",
             messages=[
                 {
                     "role": "user",
@@ -203,6 +203,7 @@ PAPERS:
             ],
             temperature=0.2,
             reasoning_effort="none",
+            max_tokens=500,
         )
 
         result = response.choices[0].message.content
